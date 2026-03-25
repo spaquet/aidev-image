@@ -1,7 +1,7 @@
 # AI Dev Sandbox Image — Claude Code Guide
 
 ## Project Overview
-This is a golden Docker image for AI-powered development. It builds a complete dev environment with multiple languages (Go, Node, Ruby, Python, PHP), AI tools (Claude Code, Aider, etc.), security hardening, and LSP servers. The image is versioned daily and deployable to Hetzner or OVHcloud via Packer.
+This is a golden Docker image for AI-powered development. It builds a complete dev environment with multiple languages (Go, Node, Ruby, Python, PHP), AI tools (Claude Code, Aider, etc.), security hardening, and LSP servers. The image is versioned daily and deployable to Hetzner or OVHcloud (backup option, Hetzner is our number one) via Packer.
 
 **Key principle**: Everything must be configured in `image-manifest.yml`. The Dockerfile is the implementation detail.
 
