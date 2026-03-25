@@ -1,0 +1,4 @@
+====================================
+   🚀 AI Dev Environment Ready
+   Built from aidev-image
+====================================

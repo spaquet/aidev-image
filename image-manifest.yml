@@ -1,0 +1,103 @@
+# image-manifest.yml — single source of truth for all tool versions
+# Edit this file to update any tool. CI rebuilds the image automatically.
+
+image:
+  base: ubuntu:24.04
+  name: aidev-sandbox
+  maintainer: "your-email@example.com"
+
+languages:
+  go:
+    version: "latest"              # mise resolves "latest" at build time
+  node:
+    version: "lts"                 # mise resolves "lts" to current LTS
+  ruby:
+    versions:
+      - "3.4.9"                    # Primary (default)
+      - "4.0.2"                    # Secondary (mise install, not default)
+    default: "3.4.9"
+    gems:
+      rails: "~> 8.1"
+      bundler: "latest"
+  python:
+    versions:
+      - "3.14"                     # Primary (default)
+      - "3.13"                     # Secondary
+    default: "3.14"
+  php:
+    version: "latest"
+    composer: true
+
+ai_tools:
+  claude_code:
+    source: npm
+    package: "@anthropic-ai/claude-code"
+    version: "latest"
+  codex:
+    source: npm
+    package: "@openai/codex"
+    version: "latest"
+  aider:
+    source: pip
+    package: "aider-chat"
+    version: "latest"
+  gemini_cli:
+    source: npm
+    package: "@google/gemini-cli"
+    version: "latest"
+    optional: true                 # Don't fail the build if unavailable
+
+dev_tools:
+  gh_cli: "latest"                 # GitHub CLI
+  lazygit: "latest"
+  delta: "latest"
+  fzf: "latest"
+  ripgrep: "latest"
+  fd: "latest"
+  bat: "latest"
+  eza: "latest"
+  jq: "latest"
+  yq: "latest"
+  neovim: "latest"
+  tmux: "latest"
+  httpie: "latest"
+  just: "latest"
+  shellcheck: "latest"
+  pre_commit: "latest"
+  direnv: "latest"
+
+linters:
+  ruby:
+    - rubocop
+    - brakeman
+    - reek
+  python:
+    - ruff
+    - bandit
+    - mypy
+  javascript:
+    - eslint
+    - "@biomejs/biome"
+  go:
+    - golangci-lint
+  php:
+    - phpstan
+    - php-cs-fixer
+  multi:
+    - semgrep
+
+lsp_servers:
+  typescript: "typescript-language-server"
+  python: "pyright"
+  ruby:
+    - solargraph
+    - ruby-lsp
+  go: "gopls"
+  php: "intelephense"
+
+db_clients:
+  postgresql: true
+  mysql: true
+  mongodb: true                    # mongosh
+  redis: true
+  sqlite: true

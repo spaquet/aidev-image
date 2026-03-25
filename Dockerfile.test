@@ -1,0 +1,7 @@
+# Lightweight test runner (smoke tests inside container)
+FROM aidev-image:latest
+
+COPY test/smoke-test.sh /test/
+COPY test/security-audit.sh /test/
+
+CMD ["/test/smoke-test.sh"]

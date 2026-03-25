@@ -1,0 +1,146 @@
+# .github/workflows/daily-build.yml
+name: Daily image build
+
+on:
+  schedule:
+    - cron: '0 2 * * *'           # 02:00 UTC daily
+  workflow_dispatch:                # Manual trigger from GitHub UI
+    inputs:
+      force_no_cache:
+        description: 'Force full rebuild (no Docker cache)'
+        required: false
+        type: boolean
+        default: false
+
+env:
+  IMAGE_NAME: aidev-sandbox
+  IMAGE_VERSION: ${{ github.run_id }}-${{ github.run_number }}
+
+jobs:
+  # ─── Stage 1: Build and test the Docker image ───
+  build-and-test:
+    runs-on: ubuntu-latest
+    outputs:
+      image_version: ${{ steps.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set image version
+        id: meta
+        run: echo "version=$(date +%Y-%m-%d)-${GITHUB_SHA::7}" >> $GITHUB_OUTPUT
+
+      - name: Build Docker image
+        run: |
+          CACHE_FLAG=""
+          if [ "${{ inputs.force_no_cache }}" = "true" ]; then
+            CACHE_FLAG="--no-cache"
+          fi
+          docker build $CACHE_FLAG \
+            --build-arg BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ) \
+            --build-arg IMAGE_VERSION=${{ steps.meta.outputs.version }} \
+            -t $IMAGE_NAME:${{ steps.meta.outputs.version }} \
+            -t $IMAGE_NAME:latest \
+            .
+
+      - name: Run smoke tests
+        run: |
+          docker run --rm $IMAGE_NAME:latest bash /build/test/smoke-test.sh 2>/dev/null || \
+          docker run --rm -v $PWD/test:/test $IMAGE_NAME:latest bash /test/smoke-test.sh
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-results
+          path: test-results/
+
+  # ─── Stage 2: Build Hetzner snapshot (only if tests pass) ───
+  build-snapshot:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    if: success()
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Packer
+        run: |
+          curl -fsSL https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
+          echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/hashicorp.list
+          sudo apt-get update && sudo apt-get install -y packer
+
+      - name: Init Packer plugins
+        working-directory: packer
+        run: packer init .
+
+      - name: Validate Packer template
+        working-directory: packer
+        run: packer validate .
+
+      - name: Build Hetzner snapshot
+        working-directory: packer
+        env:
+          HCLOUD_TOKEN: ${{ secrets.HCLOUD_TOKEN }}
+        run: |
+          packer build \
+            -var "image_version=${{ needs.build-and-test.outputs.image_version }}" \
+            image.pkr.hcl
+
+      # Optional: also build OVHcloud backup snapshot
+      # - name: Build OVHcloud snapshot
+      #   working-directory: packer
+      #   env:
+      #     OVH_APPLICATION_KEY: ${{ secrets.OVH_APP_KEY }}
+      #     OVH_APPLICATION_SECRET: ${{ secrets.OVH_APP_SECRET }}
+      #     OVH_CONSUMER_KEY: ${{ secrets.OVH_CONSUMER_KEY }}
+      #   run: packer build -var "image_version=${{ needs.build-and-test.outputs.image_version }}" image-ovhcloud.pkr.hcl
+
+  # ─── Stage 3: Generate changelog and notify ───
+  post-build:
+    needs: [build-and-test, build-snapshot]
+    runs-on: ubuntu-latest
+    if: success()
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2          # Need previous commit for diff
+
+      - name: Generate changelog entry
+        run: |
+          echo "## ${{ needs.build-and-test.outputs.image_version }}" >> CHANGELOG.md
+          echo "" >> CHANGELOG.md
+          echo "Built: $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> CHANGELOG.md
+          echo "" >> CHANGELOG.md
+          # Show what changed in the manifest
+          if git diff HEAD~1 -- image-manifest.yml | grep -q '^[+-]'; then
+            echo "### Manifest changes" >> CHANGELOG.md
+            echo '```diff' >> CHANGELOG.md
+            git diff HEAD~1 -- image-manifest.yml | grep '^[+-]' | grep -v '^[+-][+-]' >> CHANGELOG.md
+            echo '```' >> CHANGELOG.md
+          else
+            echo "No manifest changes (daily auto-update of 'latest' tools)." >> CHANGELOG.md
+          fi
+          echo "" >> CHANGELOG.md
+
+      - name: Commit changelog
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add CHANGELOG.md
+          git commit -m "chore: image build ${{ needs.build-and-test.outputs.image_version }}" || true
+          git push || true
+
+  # ─── Failure notification ───
+  notify-failure:
+    needs: [build-and-test, build-snapshot]
+    runs-on: ubuntu-latest
+    if: failure()
+    steps:
+      - name: Send Slack notification
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          curl -X POST "$SLACK_WEBHOOK" \
+            -H 'Content-type: application/json' \
+            -d "{
+              \"text\": \"🚨 AI Dev Sandbox image build FAILED\nRun: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\nKeeping previous snapshot as 'latest'.\"
+            }" 2>/dev/null || echo "Slack notification failed (webhook not configured)"

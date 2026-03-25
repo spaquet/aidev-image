@@ -1,0 +1,36 @@
+# .github/workflows/pr-test.yml
+name: Test image on PR
+
+on:
+  pull_request:
+    paths:
+      - 'Dockerfile'
+      - 'image-manifest.yml'
+      - 'scripts/**'
+      - 'config/**'
+      - 'test/**'
+      - 'Makefile'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: make build
+
+      - name: Run smoke tests
+        run: make test
+
+      - name: Verify manifest is parseable
+        run: |
+          docker run --rm aidev-sandbox:latest bash -c \
+            "source /build/scripts/parse-manifest.sh && echo 'Go: \$LANG_GO_VERSION, Ruby: \$LANG_RUBY_DEFAULT, Python: \$LANG_PYTHON_DEFAULT'"
+
+      - name: Check security hardening
+        run: |
+          # Verify coder cannot sudo
+          docker run --rm --user coder aidev-sandbox:latest sudo echo "FAIL" 2>&1 && exit 1 || echo "✓ sudo denied"
+          # Verify apt is blocked
+          docker run --rm --user coder aidev-sandbox:latest apt-get update 2>&1 && exit 1 || echo "✓ apt-get denied"

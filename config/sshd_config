@@ -1,0 +1,7 @@
+# Hardened SSH config
+PermitRootLogin no
+PasswordAuthentication no
+PubkeyAuthentication yes
+PermitEmptyPasswords no
+ClientAliveInterval 300
+ClientAliveCountMax 0
