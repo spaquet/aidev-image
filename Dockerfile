@@ -25,6 +25,7 @@ RUN /build/scripts/01-system-base.sh
 # ══════════════════════════════════════════════════════════
 FROM system AS hardened
 RUN /build/scripts/02-hardening.sh
+RUN /build/scripts/02b-motd.sh
 
 # ══════════════════════════════════════════════════════════
 # STAGE 3: User setup

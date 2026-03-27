@@ -1,4 +1,22 @@
-====================================
-   🚀 AI Dev Environment Ready
-   Built from aidev-image
-====================================
+╔════════════════════════════════════════╗
+║                                        ║
+║      █████████  ███  ██████████       ║
+║      ███        ███  ███              ║
+║      █████████  ███  ███              ║
+║            ███  ███  ███              ║
+║      █████████  ███  ██████████       ║
+║                                        ║
+║         Dev Sandbox — v2025.03         ║
+║                                        ║
+╚════════════════════════════════════════╝
+
+Welcome to the AI Development Sandbox
+
+Available tools: Go • Node • Python • Ruby • PHP
+AI tools: Claude Code • Aider
+LSP Servers enabled for intelligent development
+
+Documentation: https://github.com/your-org/aidev-sandbox/docs
+Issues & Support: https://github.com/your-org/aidev-sandbox/issues
+
+Run 'make versions' to check installed tool versions
