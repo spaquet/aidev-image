@@ -39,7 +39,7 @@ apt-get install -y eza 2>/dev/null || {
 
 # jq + yq
 apt-get install -y jq
-snap install yq 2>/dev/null || pip install yq --break-system-packages
+snap install yq 2>/dev/null || python3 -m pip install yq --break-system-packages
 
 # neovim (latest stable)
 add-apt-repository -y ppa:neovim-ppa/stable
@@ -59,7 +59,7 @@ dpkg -i /tmp/delta.deb
 rm /tmp/delta.deb
 
 # pre-commit
-pip install pre-commit --break-system-packages
+python3 -m pip install pre-commit --break-system-packages
 
 # httpie
 apt-get install -y httpie

@@ -21,11 +21,15 @@ npm install -g ${AI_CODEX_PACKAGE}@${AI_CODEX_VERSION}
 
 # Aider (optional — skip if dependencies conflict)
 if [ "${AI_AIDER_OPTIONAL}" = "true" ]; then
-  pip install --user --upgrade pip setuptools wheel
-  pip install --user ${AI_AIDER_PACKAGE} 2>/dev/null || echo "[05] Aider not available, skipping (optional)"
+  uv pip install --user --upgrade pip setuptools wheel
+  if uv pip install --user ${AI_AIDER_PACKAGE} 2>&1; then
+    echo "✓ Aider installed"
+  else
+    echo "⚠ Aider installation failed (optional)"
+  fi
 else
-  pip install --user --upgrade pip setuptools wheel
-  pip install --user ${AI_AIDER_PACKAGE}
+  uv pip install --user --upgrade pip setuptools wheel
+  uv pip install --user ${AI_AIDER_PACKAGE}
 fi
 
 # Gemini CLI (optional — don't fail build if unavailable)
@@ -33,6 +37,13 @@ if [ "${AI_GEMINI_OPTIONAL}" = "true" ]; then
   npm install -g ${AI_GEMINI_PACKAGE} 2>/dev/null || echo "[05] Gemini CLI not available, skipping (optional)"
 else
   npm install -g ${AI_GEMINI_PACKAGE}
+fi
+
+# OpenCode (optional — curl installer)
+if [ "${AI_OPENCODE_OPTIONAL}" = "true" ]; then
+  curl -fsSL https://opencode.ai/install | bash 2>/dev/null || echo "[05] OpenCode not available, skipping (optional)"
+else
+  curl -fsSL https://opencode.ai/install | bash
 fi
 
 CODER_AI

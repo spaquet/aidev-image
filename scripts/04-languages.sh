@@ -44,6 +44,7 @@ done
 mise use --global python@${LANG_PYTHON_DEFAULT}
 python3 --version
 curl -LsSf https://astral.sh/uv/install.sh | sh
+uv self update
 
 # PHP (optional - may fail on some systems)
 if MISE_VERBOSE=1 /usr/local/bin/mise use --global php@${LANG_PHP_VERSION} 2>&1; then
@@ -54,6 +55,20 @@ if MISE_VERBOSE=1 /usr/local/bin/mise use --global php@${LANG_PHP_VERSION} 2>&1;
   echo "✓ PHP installed"
 else
   echo "⚠ PHP installation skipped (optional)"
+fi
+
+# Bun (JavaScript runtime)
+if curl -fsSL https://bun.sh/install | bash 2>&1; then
+  echo "✓ Bun installed"
+else
+  echo "⚠ Bun installation skipped"
+fi
+
+# Deno (TypeScript/JavaScript runtime)
+if curl -fsSL https://deno.land/x/install/install.sh | sh 2>&1; then
+  echo "✓ Deno installed"
+else
+  echo "⚠ Deno installation skipped"
 fi
 
 CODER_LANGS

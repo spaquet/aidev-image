@@ -28,6 +28,10 @@ languages:
     version: "latest"
     composer: true
     optional: true
+  bun:
+    version: "latest"              # Install latest bun
+  deno:
+    version: "latest"              # Install latest deno
 
 ai_tools:
   claude_code:
@@ -46,6 +50,11 @@ ai_tools:
   gemini_cli:
     source: npm
     package: "@google/gemini-cli"
+    version: "latest"
+    optional: true                 # Don't fail the build if unavailable
+  opencode:
+    source: curl
+    url: "https://opencode.ai/install"
     version: "latest"
     optional: true                 # Don't fail the build if unavailable
 
