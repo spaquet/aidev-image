@@ -29,6 +29,7 @@ apt-get install -y \
   locales \
   tzdata \
   openssh-server \
+  sudo \
   tmux \
   zsh \
   htop \
@@ -47,19 +48,30 @@ apt-get install -y \
   libreadline-dev \
   libyaml-dev \
   libxml2-dev \
+  python3-dev \
   libxslt1-dev \
   libncurses5-dev \
   libgdbm-dev \
   libgmp-dev \
   zlib1g-dev \
+  python3-pip \
   pkg-config \
   autoconf \
   automake \
   libtool \
+  bison \
+  flex \
+  re2c \
   cmake \
   libpq-dev \
   libmysqlclient-dev \
-  libsqlite3-dev
+  libsqlite3-dev \
+  libcurl4-openssl-dev \
+  libjpeg-dev \
+  libpng-dev \
+  libfreetype6-dev \
+  libonig-dev \
+  libzip-dev
 
 # ── Locale ──
 locale-gen en_US.UTF-8
@@ -71,5 +83,9 @@ echo "UTC" > /etc/timezone
 
 # ── Git LFS ──
 git lfs install --system
+
+# ── Install yq (YAML parser for scripts) ──
+curl -sL https://github.com/mikefarah/yq/releases/latest/download/yq_linux_arm64 -o /usr/local/bin/yq
+chmod +x /usr/local/bin/yq
 
 echo "[01] System base complete."
