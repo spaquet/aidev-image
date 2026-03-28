@@ -66,9 +66,9 @@ versions: build ## Show all installed tool versions
 	docker run --rm --user coder $(IMAGE_NAME):latest bash -c ' \
 		eval "$$(mise activate bash)" && \
 		echo "── Languages ──" && \
-		go version && node --version && ruby --version && python3 --version && php --version && \
+		go version && node --version && ruby --version && python3 --version && (php --version >/dev/null 2>&1 || echo "(php not installed)") && \
 		echo "" && echo "── AI tools ──" && \
-		(claude --version 2>&1 || true) && (codex --version 2>&1 || true) && (aider --version 2>&1 || true) \
+		(claude --version 2>&1 || echo "(claude not installed)") && (codex --version 2>&1 || echo "(codex not installed)") && (aider --version >/dev/null 2>&1 || echo "(aider not installed)") \
 	'
 
 # ── Emergency only: local Packer builds ────────────────
