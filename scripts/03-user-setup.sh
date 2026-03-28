@@ -9,9 +9,9 @@ useradd -m -s /bin/zsh -G users coder
 # ── Explicitly deny sudo ──
 # Do NOT add coder to sudo group
 # Remove sudo binary access for non-root
-chmod 750 /usr/bin/sudo
-chmod 750 /usr/bin/su
-chmod 750 /usr/bin/pkexec
+[ -f /usr/bin/sudo ] && chmod 750 /usr/bin/sudo
+[ -f /usr/bin/su ] && chmod 750 /usr/bin/su
+[ -f /usr/bin/pkexec ] && chmod 750 /usr/bin/pkexec
 
 # ── Deny package manager access ──
 # coder should not be able to run apt/dpkg
@@ -71,19 +71,5 @@ chmod 700 /home/coder/.ssh
 touch /home/coder/.ssh/authorized_keys
 chmod 600 /home/coder/.ssh/authorized_keys
 chown -R coder:coder /home/coder/.ssh
-
-# ── MOTD ──
-cat > /etc/motd << 'MOTD'
-
-  ╔═══════════════════════════════════════════════════╗
-  ║           AI Dev Sandbox                          ║
-  ║  Your managed environment for AI-assisted coding  ║
-  ╚═══════════════════════════════════════════════════╝
-
-  Tools: claude, codex, aider | Languages: mise list
-  Docs:  ~/.docs/             | Keys: configure in ~/.env
-  Help:  cat /etc/aidev-help.txt
-
-MOTD
 
 echo "[03] User setup complete."

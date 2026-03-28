@@ -204,6 +204,7 @@ tmpfs /dev/shm tmpfs defaults,noexec,nosuid,nodev 0 0
 FSTAB
 
 # Disable unused filesystems (CIS 1.1.1)
+mkdir -p /etc/modprobe.d
 cat > /etc/modprobe.d/aidev-filesystems.conf << 'MODPROBE'
 install cramfs /bin/true
 install freevxfs /bin/true

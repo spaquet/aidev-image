@@ -21,12 +21,13 @@ languages:
       bundler: "latest"
   python:
     versions:
-      - "3.14"                     # Primary (default)
+      - "3.12"                     # Primary (default) — better package compatibility
       - "3.13"                     # Secondary
-    default: "3.14"
+    default: "3.12"
   php:
     version: "latest"
     composer: true
+    optional: true
 
 ai_tools:
   claude_code:
@@ -41,6 +42,7 @@ ai_tools:
     source: pip
     package: "aider-chat"
     version: "latest"
+    optional: true                 # Skip if dependencies incompatible
   gemini_cli:
     source: npm
     package: "@google/gemini-cli"

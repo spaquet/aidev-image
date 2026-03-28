@@ -12,12 +12,15 @@ mv ~/.local/bin/mise /usr/local/bin/mise
 chmod 755 /usr/local/bin/mise
 
 # ── Install runtimes as coder user ──
-su - coder << CODER_LANGS
+su - coder -s /bin/bash << CODER_LANGS
 set -euo pipefail
+export PATH="\$HOME/.local/share/mise/shims:\$HOME/.local/bin:\$PATH"
+hash -r
 eval "\$(mise activate bash)"
+hash -r
 
 # Go
-mise use --global go@${LANG_GO_VERSION}
+/usr/local/bin/mise use --global go@${LANG_GO_VERSION}
 go version
 
 # Node.js
@@ -42,12 +45,16 @@ mise use --global python@${LANG_PYTHON_DEFAULT}
 python3 --version
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
-# PHP
-mise use --global php@${LANG_PHP_VERSION}
-php --version
-curl -sS https://getcomposer.org/installer | php
-mv composer.phar ~/.local/bin/composer
-chmod +x ~/.local/bin/composer
+# PHP (optional - may fail on some systems)
+if MISE_VERBOSE=1 /usr/local/bin/mise use --global php@${LANG_PHP_VERSION} 2>&1; then
+  php --version
+  curl -sS https://getcomposer.org/installer | php
+  mv composer.phar ~/.local/bin/composer
+  chmod +x ~/.local/bin/composer
+  echo "✓ PHP installed"
+else
+  echo "⚠ PHP installation skipped (optional)"
+fi
 
 CODER_LANGS
 

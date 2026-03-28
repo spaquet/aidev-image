@@ -3,9 +3,12 @@ set -euo pipefail
 
 echo "[08] Installing LSP servers..."
 
-su - coder << 'CODER_LSP'
+su - coder -s /bin/bash << 'CODER_LSP'
 set -euo pipefail
+export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"
+hash -r
 eval "$(mise activate bash)"
+hash -r
 
 # TypeScript / JavaScript
 npm install -g typescript typescript-language-server

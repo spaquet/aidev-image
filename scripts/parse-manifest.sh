@@ -34,6 +34,7 @@ export AI_CODEX_PACKAGE=$(yq '.ai_tools.codex.package' "$MANIFEST")
 export AI_CODEX_VERSION=$(yq '.ai_tools.codex.version' "$MANIFEST")
 export AI_AIDER_PACKAGE=$(yq '.ai_tools.aider.package' "$MANIFEST")
 export AI_AIDER_VERSION=$(yq '.ai_tools.aider.version' "$MANIFEST")
+export AI_AIDER_OPTIONAL=$(yq '.ai_tools.aider.optional // false' "$MANIFEST")
 export AI_GEMINI_PACKAGE=$(yq '.ai_tools.gemini_cli.package // ""' "$MANIFEST")
 export AI_GEMINI_OPTIONAL=$(yq '.ai_tools.gemini_cli.optional // false' "$MANIFEST")
 
