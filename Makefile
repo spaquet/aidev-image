@@ -4,7 +4,7 @@
 
 IMAGE_NAME    := aidev-sandbox
 IMAGE_VERSION := $(shell date +%Y-%m-%d)
-BUILD_DATE    := $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
+BUILD_DATE := $(shell date -u +%Y-%m-%d)
 
 # ── Local development ──────────────────────────────────
 
