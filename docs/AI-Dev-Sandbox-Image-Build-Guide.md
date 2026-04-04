@@ -379,6 +379,15 @@ make shell
 make ssh-test
 ssh -p 2222 coder@localhost
 
+# Note: SSH host keys are regenerated with each fresh build.
+# If you see a "REMOTE HOST IDENTIFICATION HAS CHANGED" warning,
+# clean up the old key from known_hosts and reconnect:
+ssh-keygen -R "[localhost]:2222"
+ssh -p 2222 coder@localhost
+
+# For development, you can skip host key verification:
+ssh -o StrictHostKeyChecking=no -p 2222 coder@localhost
+
 # Once inside, verify interactively:
 claude --version          # Claude Code
 codex --version           # Codex CLI
@@ -595,3 +604,33 @@ The same scripts run in both Docker (for fast local iteration) and Packer (for p
 | Firewall | nftables | Default on Ubuntu 24.04, replaces iptables |
 | Audit | auditd | CIS-required, lightweight, immutable rules |
 | SSH protection | fail2ban + modern ciphers | Defense in depth |
+
+---
+
+## Troubleshooting
+
+### SSH host key verification errors when rebuilding
+
+**Problem:** After running `make build-no-cache` or rebuilding the image, SSH connections fail with:
+```
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+```
+
+**Root cause:** Fresh builds generate new SSH host keys. SSH clients cache host keys for security. When you rebuild the image, the host key changes, triggering the warning.
+
+**Solution (development):** Remove the old key from your `~/.ssh/known_hosts`:
+
+```bash
+ssh-keygen -R "[localhost]:2222"
+ssh -p 2222 coder@localhost
+```
+
+**Solution (skip verification during development):** If you rebuild frequently during development, use:
+
+```bash
+ssh -o StrictHostKeyChecking=no -p 2222 coder@localhost
+```
+
+**Note:** This is expected behavior. Host keys are generated fresh in the Dockerfile. Production VMs created from snapshots will have stable keys that don't change on rebuild (since you don't rebuild production VMs — you create new ones from snapshots).
