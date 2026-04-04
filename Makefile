@@ -44,6 +44,7 @@ shell-root: build ## Build and drop into a root shell (for debugging)
 ssh-test: build ## Build, start SSH, and connect (full UX test)
 	@echo "Starting container with SSH..."
 	@docker rm -f aidev-test 2>/dev/null || true
+	@ssh-keygen -R "[localhost]:2222" 2>/dev/null || true
 	docker run -d --name aidev-test -p 2222:22 $(IMAGE_NAME):latest
 	@sleep 2
 	docker exec aidev-test bash -c "echo '$$(cat ~/.ssh/id_ed25519.pub)' >> /home/coder/.ssh/authorized_keys && chown coder:coder /home/coder/.ssh/authorized_keys"
