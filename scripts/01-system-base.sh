@@ -85,7 +85,13 @@ echo "UTC" > /etc/timezone
 git lfs install --system
 
 # ── Install yq (YAML parser for scripts) ──
-curl -sL https://github.com/mikefarah/yq/releases/latest/download/yq_linux_arm64 -o /usr/local/bin/yq
+ARCH=$(uname -m)
+case "$ARCH" in
+  x86_64)  YQ_ARCH="amd64" ;;
+  aarch64) YQ_ARCH="arm64" ;;
+  *)       echo "ERROR: unsupported architecture: $ARCH"; exit 1 ;;
+esac
+curl -sL "https://github.com/mikefarah/yq/releases/latest/download/yq_linux_${YQ_ARCH}" -o /usr/local/bin/yq
 chmod +x /usr/local/bin/yq
 
 echo "[01] System base complete."
