@@ -16,5 +16,3 @@ Languages:  Go • Node • Python • Ruby • PHP
 AI Tools:   Claude Code • Codex • Aider • OpenCode • Gemini CLI
 DevTools:   LSP Servers • Git • Neovim • TMux • fzf • Lazygit
 Linters:    Ruff • Rubocop • ESLint • Golangci-lint • Semgrep
-
-Use 'claude --help' to get started with Claude Code
