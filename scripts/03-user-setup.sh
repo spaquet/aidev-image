@@ -38,7 +38,7 @@ su - coder -c 'sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohm
 cat > /home/coder/.zshrc << 'ZSHRC'
 export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME="robbyrussell"
-plugins=(git fzf mise)
+plugins=(git mise)
 source $ZSH/oh-my-zsh.sh
 
 # mise activation

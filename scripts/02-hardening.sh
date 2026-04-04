@@ -136,11 +136,15 @@ Compression no
 StrictModes yes
 SSHD
 
+# Create SSH privilege separation directory
+mkdir -p /run/sshd
+chmod 755 /run/sshd
+
 # SSH login banner (security warning)
 cat > /etc/ssh/banner << 'BANNER'
 ╔══════════════════════════════════════════════════════╗
-║  AI Dev Sandbox — Managed Development Environment   ║
-║  Unauthorized access is prohibited and logged.      ║
+║  AI Dev Sandbox — Managed Development Environment    ║
+║  Unauthorized access is prohibited and logged.       ║
 ╚══════════════════════════════════════════════════════╝
 BANNER
 

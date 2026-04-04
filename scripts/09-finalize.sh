@@ -14,7 +14,7 @@ hash -r
 gem install rubocop brakeman reek --no-document
 
 # Python
-uv pip install --user ruff bandit mypy
+uv pip install --system ruff bandit mypy
 
 # JavaScript / TypeScript
 npm install -g eslint @biomejs/biome
@@ -30,7 +30,7 @@ else
 fi
 
 # Multi-language
-uv pip install --user semgrep
+uv pip install --system semgrep
 
 CODER_LINT
 

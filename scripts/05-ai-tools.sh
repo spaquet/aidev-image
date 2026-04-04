@@ -21,15 +21,15 @@ npm install -g ${AI_CODEX_PACKAGE}@${AI_CODEX_VERSION}
 
 # Aider (optional — skip if dependencies conflict)
 if [ "${AI_AIDER_OPTIONAL}" = "true" ]; then
-  uv pip install --user --upgrade pip setuptools wheel
-  if uv pip install --user ${AI_AIDER_PACKAGE} 2>&1; then
+  uv pip install --system --upgrade pip setuptools wheel
+  if uv pip install --system ${AI_AIDER_PACKAGE} 2>&1; then
     echo "✓ Aider installed"
   else
     echo "⚠ Aider installation failed (optional)"
   fi
 else
-  uv pip install --user --upgrade pip setuptools wheel
-  uv pip install --user ${AI_AIDER_PACKAGE}
+  uv pip install --system --upgrade pip setuptools wheel
+  uv pip install --system ${AI_AIDER_PACKAGE}
 fi
 
 # Gemini CLI (optional — don't fail build if unavailable)

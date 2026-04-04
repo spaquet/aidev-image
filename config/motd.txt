@@ -6,15 +6,15 @@
 ║            ███  ███  ███               ║
 ║      █████████  ███  ██████████        ║
 ║                                        ║
-║         Dev Sandbox — v2025.03         ║
+║         AI Dev Sandbox — v2025.03      ║
 ║                                        ║
 ╚════════════════════════════════════════╝
 
-Welcome to the AI Development Sandbox
+🤖 AI-Powered Development Environment
 
-Available tools: Go • Node • Python • Ruby • PHP
-AI tools: Claude Code • Aider
-LSP Servers enabled for intelligent development
+Languages:  Go • Node • Python • Ruby • PHP
+AI Tools:   Claude Code • Codex • Aider • OpenCode • Gemini CLI
+DevTools:   LSP Servers • Git • Neovim • TMux • fzf • Lazygit
+Linters:    Ruff • Rubocop • ESLint • Golangci-lint • Semgrep
 
-Documentation: https://github.com/your-org/aidev-sandbox/docs
-Issues & Support: https://github.com/your-org/aidev-sandbox/issues
+Use 'claude --help' to get started with Claude Code

@@ -37,5 +37,6 @@ export AI_AIDER_VERSION=$(yq '.ai_tools.aider.version' "$MANIFEST")
 export AI_AIDER_OPTIONAL=$(yq '.ai_tools.aider.optional // false' "$MANIFEST")
 export AI_GEMINI_PACKAGE=$(yq '.ai_tools.gemini_cli.package // ""' "$MANIFEST")
 export AI_GEMINI_OPTIONAL=$(yq '.ai_tools.gemini_cli.optional // false' "$MANIFEST")
+export AI_OPENCODE_OPTIONAL=$(yq '.ai_tools.opencode.optional // false' "$MANIFEST")
 
 echo "[manifest] Parsed image-manifest.yml successfully"

@@ -8,13 +8,16 @@ echo "[02b] Configuring SSH login banner (MOTD)..."
 # Displays a branded message on SSH login
 # ═══════════════════════════════════════════════════════
 
+# Remove Ubuntu's default MOTD scripts
+rm -f /etc/update-motd.d/*
+
 # Create the update-motd.d directory
 mkdir -p /etc/update-motd.d
 
 # Copy the MOTD content file for reference
 cp /build/config/motd.txt /etc/update-motd.d/00-banner-content.txt
 
-# Create the main motd script that displays the banner
+# Create the main motd script that displays the banner (only our custom banner)
 cat > /etc/update-motd.d/10-banner << 'MOTD_SCRIPT'
 #!/bin/bash
 cat /etc/update-motd.d/00-banner-content.txt
@@ -24,6 +27,10 @@ chmod 755 /etc/update-motd.d/10-banner
 
 # Enable MOTD display in SSH (update the sshd_config we created earlier)
 sed -i 's/PrintMotd no/PrintMotd yes/' /etc/ssh/sshd_config.d/99-aidev-hardened.conf
+
+# Disable dynamic MOTD generation (removes Ubuntu's system messages)
+chmod -x /etc/update-motd.d/* 2>/dev/null || true
+chmod +x /etc/update-motd.d/10-banner
 
 # Ensure pam_motd is configured for the SSH session
 # The pam_motd module is usually included by default in Ubuntu
